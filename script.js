@@ -53,20 +53,8 @@ function renderIntro(){
 
     <div class="scroll-note">
       王国最厉害的勇者，就是你。👑<br>
-      国王被恶龙抓走，王后请你前去屠龙救人。<br>
-      路上有五个地点，其中前两阶段各二选一，最后固定进入龙城堡。<br>
-      你的每一次选择都会改变八项性格指标，也会决定哪些男人愿意跟你走。<br>
-      <br>
-      这不是正经屠龙模拟器，这是<strong>古书味很重的男人收集游戏</strong>。🌝
-    </div>
-
-    <div class="section-title">🧭 规则速览</div>
-    <div class="scroll-note">
-      1. 先决定你是真心帮王后，还是阳奉阴违。<br>
-      2. 第一阶段二选一：边境贸易镇 / 翡翠雨林。<br>
-      3. 第二阶段二选一：银矿城 / 白蔷薇行宫。<br>
-      4. 最后固定进入龙城堡，并决定杀不杀龙。<br>
-      5. 武力低于 50 却执意杀龙，会触发天使结局分支。😇
+      国王被恶龙抓走，王后请你前去屠龙救人。<br><br>
+      你收好剑，带上行李，从王都出发。至于这趟路最后会变成什么样——现在还没人知道。📖
     </div>
 
     <div class="btn-row">
@@ -90,16 +78,14 @@ function renderQueenChoice(){
     <div class="section-title">你打算怎么做？</div>
     <div class="grid route-grid">
       <div class="card">
-        <div class="tag">正线</div>
-        <h3>🫡 真心帮王后</h3>
-        <p>你就是来认真救人、认真屠龙、认真交差的。</p>
-        <button class="btn btn-main choose-intent" data-intent="help">就这么干</button>
+        <h3>🫡 “放心，我会把国王带回来。”</h3>
+        <p>既然答应了，就把这件事认真办完。</p>
+        <button class="btn btn-main choose-intent" data-intent="help">这样回答</button>
       </div>
       <div class="card">
-        <div class="tag">野心线</div>
-        <h3>🗡️ 阳奉阴违</h3>
-        <p>表面答应办事，实际顺手攒人、攒势、攒王位。</p>
-        <button class="btn btn-alt choose-intent" data-intent="betray">我有自己的想法</button>
+        <h3>🗡️ “当然，交给我吧。”</h3>
+        <p>你笑着答应下来。至于以后怎么做，以后再说。</p>
+        <button class="btn btn-alt choose-intent" data-intent="betray">这样回答</button>
       </div>
     </div>
   `);
@@ -120,17 +106,13 @@ function renderRouteChoice(){
   renderBook(`
     <h1 class="title">🗺️ 路线选择</h1>
     <p class="subtitle">${stageText}</p>
-    <div class="scroll-note">去了一个地方，就不能去同阶段另一个地方。想去哪里，由你决定。✨</div>
+    <div class="scroll-note">前方道路分成两边。你看了看地图，决定选一条继续走。✨</div>
     <div class="grid route-grid" style="margin-top:14px;">
       ${choices.map(place => `
         <div class="card">
-          <div class="tag">第 ${stage} 阶段</div>
           <h3>${place.emoji} ${place.name}</h3>
           <small>${place.subtitle}</small>
           <p>${place.description}</p>
-          <div class="residents">
-            ${place.men.map(id => `<span class="chip">${roleById[id].title}</span>`).join('')}
-          </div>
           <div class="btn-row">
             <button class="btn btn-main choose-place" data-place="${place.id}">去这里</button>
           </div>
@@ -185,9 +167,6 @@ function renderQuestion(){
       `).join('')}
     </div>
 
-    <div class="divider"></div>
-    <div class="section-title">📊 当前倾向</div>
-    ${statsHtml()}
   `);
 
   document.querySelectorAll('.choose-option').forEach(btn => {
@@ -204,7 +183,7 @@ function renderQuestion(){
         } else if (place.stage === 2) {
           state.currentPlaceId = 'castle';
           state.currentQuestionIndex = 0;
-          state.step = 'question';
+          state.step = 'castleArrival';
           state.chosenPlaces.push('castle');
         } else {
           state.step = 'result';
@@ -253,6 +232,25 @@ function getCollectedRoleIds(){
   return [...new Set(result)].sort((a,b)=>a-b);
 }
 
+function renderCastleArrival(){
+  renderBook(`
+    <h1 class="title">🐉 龙城堡</h1>
+    <div class="scroll-note">
+      你终于到了。<br><br>
+      龙城堡比传闻里还要大，黑色城墙一直伸进云里。
+      风从山谷里往上吹，门前安静得有点过分。<br><br>
+      巨大的城门就在你面前。
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-main" id="push-door-btn">🚪 推开城门</button>
+    </div>
+  `);
+  document.getElementById('push-door-btn').onclick = () => {
+    state.step = 'question';
+    render();
+  };
+}
+
 function renderResult(){
   const ending = DATA.endings[getEndingKey()];
   const collectedIds = getCollectedRoleIds();
@@ -267,6 +265,13 @@ function renderResult(){
 
     <div class="section-title">🧭 你的路线</div>
     <div class="scroll-note">${visitedPlaceNames}</div>
+
+    <div class="section-title">🔍 现在揭晓：你一路上其实在测什么</div>
+    <div class="scroll-note">
+      你的选择一直在悄悄改变四组双极指标：<strong>武力 ↔ 智力、仁爱 ↔ 果决、守序 ↔ 自由、谨慎 ↔ 冒险</strong>。<br>
+      每个男人都有自己在意的两个指标；真帮王后的路线里，只有你实际去过的地点中的男人会参与判定，而且他的两个条件里只要有一个最终高于 50，他就愿意跟你走。<br>
+      如果你一路阳奉阴违并成功夺权，“全部/所有男人”指的是整个男人集，不受你实际经过地点限制。👑
+    </div>
 
     <div class="section-title">📊 你的最终指标</div>
     ${statsHtml()}
@@ -285,7 +290,7 @@ function renderResult(){
       `).join('')}
     </div>
 
-    <p class="footer-note">注：真帮线里的“应该获得的男人”只会从你实际去过的地点里判定；阳奉阴违线里的“全部/所有男人”是男人集里的所有角色，所以规模会更大。🌚</p>
+    <p class="footer-note">📚 到这里，古书才把后台判定全告诉你。</p>
 
     <div class="btn-row">
       <button class="btn btn-main" id="restart-btn">🔁 再玩一次</button>
@@ -300,6 +305,7 @@ function render(){
     case 'queenChoice': return renderQueenChoice();
     case 'routeChoice': return renderRouteChoice();
     case 'question': return renderQuestion();
+    case 'castleArrival': return renderCastleArrival();
     case 'result': return renderResult();
     default: return renderIntro();
   }
